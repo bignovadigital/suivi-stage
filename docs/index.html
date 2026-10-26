@@ -121,28 +121,16 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 .status.err{background:var(--warn-bg);color:var(--danger)}
 .status.ok{background:var(--accent-soft);color:var(--ink)}
 
-/* Évaluation du coach */
+/* Aides, libellés et message de confirmation */
 .hint{margin:0;font-size:13px;color:var(--muted)}
-.rate{border:1px solid var(--line);border-radius:10px}
-.rate > summary{padding:12px 14px;font-weight:600}
-.rate-title{flex:1;min-width:0}
-.rate-title small{font-weight:400;color:var(--muted)}
-.rate-body{padding:0 14px 14px;display:flex;flex-direction:column;gap:16px}
-.crit{display:flex;flex-direction:column;gap:6px}
-.crit strong{font-size:14px}
-.crit small{display:block;font-size:12.5px;color:var(--muted);line-height:1.35}
-.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.scale button{height:40px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-weight:600;cursor:pointer;font-variant-numeric:tabular-nums}
-.scale button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+label small{font-weight:400}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:10;max-width:calc(100% - 32px);width:max-content;background:var(--accent);color:var(--accent-ink);padding:12px 16px;border-radius:10px;font-size:14px;box-shadow:0 8px 28px rgba(5,8,22,.35)}
 .score{display:inline-flex;align-items:center;gap:4px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--accent);white-space:nowrap}
-.score.none{color:var(--muted);font-weight:500;font-size:13px}
-.score.todo{color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:2px 10px;font-size:13px}
 .score.planned{color:var(--muted);border:1px dashed var(--muted);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}
 .day.planned .dname,.cdet.planned .time,.cdet.planned .cwho strong{color:var(--muted)}
 .planned-note{margin:8px 0 0;font-size:13px;color:var(--muted)}
 .edit-status{margin:0;font-size:14px;color:var(--danger)}
 .edit-status:empty{display:none}
-.crits{display:flex;flex-direction:column;gap:16px}
 .editor{display:flex;flex-direction:column;gap:12px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);margin:4px 0 12px;width:100%}
 .edit-actions{display:flex;gap:8px;flex-wrap:wrap}
 .edit-actions .btn{flex:1 1 140px}
@@ -189,7 +177,7 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
 .crow .time{min-width:0;font-size:14px;white-space:nowrap}
 .cwho{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:var(--muted)}
 .cwho strong{color:var(--ink);font-weight:600}
-.crow .score.todo,.crow .score.planned,.dhead .score.todo,.dhead .score.planned{font-size:12px;padding:1px 8px}
+.crow .score.planned,.dhead .score.planned{font-size:12px;padding:1px 8px}
 .cinner{padding:0 0 14px;display:flex;flex-direction:column;gap:8px}
 .cinner .comment{margin:0}
 .cmeta{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
@@ -237,11 +225,6 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
 .coach:first-child{border-top:0}
 .chead{padding:12px 0;min-height:56px}
 .cbody{padding:0 0 16px;display:flex;flex-direction:column;gap:14px}
-.cbars{display:grid;grid-template-columns:minmax(0,1fr) minmax(60px,110px) 32px;gap:8px 10px;align-items:center;font-size:13.5px}
-.cbars .v{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
-.cbars .na{color:var(--muted);font-weight:400}
-.cbar{height:8px;border-radius:4px;background:var(--track);overflow:hidden}
-.cbar i{display:block;height:100%;background:var(--accent);border-radius:4px}
 .cnotes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
 .cnotes li{font-size:14px;overflow-wrap:anywhere;display:flex;flex-direction:column;gap:4px;padding-top:12px;border-top:1px solid var(--line)}
 .cnotes .cl{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
@@ -311,16 +294,9 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
         </div>
       </div>
       <div class="field">
-        <label for="f-comment">Ressenti pendant l'observation</label>
+        <label for="f-comment">Ressenti pendant l'observation <small>(facultatif)</small></label>
         <textarea id="f-comment" rows="3" placeholder="Ce que tu as remarqué, ce qui t'a plu, ce que tu retiens pour ta pratique…"></textarea>
       </div>
-      <details class="rate" id="rate-box">
-        <summary><span class="rate-title">Évaluer le coach <small>(facultatif)</small></span><span id="rate-avg"></span><span class="chev" aria-hidden="true"></span></summary>
-        <div class="rate-body">
-          <p class="hint">Note chaque critère de 1 (pas du tout) à 5 (tout à fait), d'après ce que tu as vu pendant le cours. Touche de nouveau une note pour l'enlever. Tu peux laisser un critère vide.</p>
-          <div id="criteria" class="rate-body" style="padding:0"></div>
-        </div>
-      </details>
       <p class="preview num" id="preview">Durée : saisis le début et la fin.</p>
       <div class="status" id="status" role="status" aria-live="polite"></div>
       <button class="btn primary" id="submit" type="submit">Ajouter ce cours</button>
@@ -339,7 +315,7 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
   <details class="card fold" id="coachs-box">
     <summary><span class="ftext"><h2 id="t-coachs">Mes coachs</h2><span class="fsub" id="coachs-sum"></span></span><span class="chev" aria-hidden="true"></span></summary>
     <div class="fbody">
-      <p class="hint">Classés par note moyenne. Touche un coach pour voir ses notes par critère et noter ses cours.</p>
+      <p class="hint">Classés par nombre de cours suivis. Touche un coach pour voir ses cours et tes ressentis.</p>
       <input id="coach-search" type="search" placeholder="Rechercher un coach" autocomplete="off" aria-label="Rechercher un coach" hidden>
       <div id="coachs"></div>
     </div>
@@ -361,6 +337,7 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
     <div class="status" id="bstatus" role="status" aria-live="polite"></div>
   </details>
 </main>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script>
 (function(){
@@ -370,16 +347,8 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
   function normStruct(n){ return n === "R2 Training Factory" ? "R2 Training Factory – Vendôme" : n; }
   var DEFAULT_DISC = ["CrossFit","Hyrox","Haltérophilie","PT (Personal Training)","Calisthenics","Handstand","Hybrid Training","FIT","ATHX","Aerobic Capacity","Powerlifting","Spe Run","Mobility","Hyrox focus Force","Core Training"];
   var KEY = "suivi-stage:v1", REMIND_DAYS = 14;
-  var CRITERIA = [
-    {k:"consignes", label:"Consignes", hint:"Explique clairement chaque exercice et le démontre."},
-    {k:"corrections", label:"Corrections", hint:"Corrige la technique des pratiquants un par un pendant le cours."},
-    {k:"adaptation", label:"Adaptation", hint:"Propose des options selon le niveau, les douleurs ou les blessures."},
-    {k:"securite", label:"Sécurité", hint:"Échauffement complet, placement et matériel vérifiés."},
-    {k:"temps", label:"Gestion du temps", hint:"Commence et finit à l'heure, respecte le déroulé annoncé."},
-    {k:"partage", label:"Partage avec toi", hint:"Répond à tes questions et t'explique ses choix de séance."}
-  ];
   var endTouched = false, startTouched = false;
-  var rating = {}, openCoachs = {}, openCourses = {}, editId = null, editWhere = null, editDraft = null;
+  var openCoachs = {}, openCourses = {}, editId = null, editWhere = null, editDraft = null;
   var entries = [], structs = DEFAULT_STRUCTS.slice(), lastBackup = null, loaded = false, filter = "all", armedDelete = null, armedSubmit = null;
   var storageOk = true, openMonths = {}, openDays = {}, monthsInit = false;
 
@@ -416,17 +385,15 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
       return a.date === b.date ? (a.start < b.start ? -1 : 1) : (a.date < b.date ? 1 : -1);
     });
   }
-  function fmtScore(x){ return x.toFixed(1).replace(".", ","); }
-  function avgOf(r){
-    var v = CRITERIA.map(function(c){ return r && r[c.k]; }).filter(function(n){ return typeof n === "number"; });
-    return v.length ? v.reduce(function(a, b){ return a + b; }, 0) / v.length : null;
-  }
-  function scoreEl(avg){ return avg == null ? el("span", {class:"score none", text:"Pas noté"}) : el("span", {class:"score", "aria-label":"Note moyenne " + fmtScore(avg) + " sur 5"}, "★ " + fmtScore(avg)); }
   // Un cours est « prévu » tant qu'il n'est pas terminé (jour à venir, ou aujourd'hui avant l'heure de fin)
   function nowHM(){ var d = new Date(); return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
   function isPlanned(e){ var t = ymd(new Date()); return e.date > t || (e.date === t && e.end > nowHM()); }
   function doneEntries(){ return entries.filter(function(e){ return !isPlanned(e); }); }
-  function toComplete(e){ return !isPlanned(e) && !e.comment && avgOf(e.rating) == null; }
+  var toastTimer = null;
+  function showToast(msg){
+    var t = $("toast"); t.textContent = msg; t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.hidden = true; }, 4000);
+  }
   function plannedEl(){ return el("span", {class:"score planned", text:"Prévu"}); }
   function isEntry(o){ return o && typeof o.date === "string" && typeof o.start === "string" && typeof o.end === "string" && typeof o.minutes === "number"; }
 
@@ -516,35 +483,11 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
     $("dl-disc").textContent = "";
     uniq(DEFAULT_DISC.concat(entries.map(function(e){ return e.discipline; }))).forEach(function(c){ $("dl-disc").append(el("option", {value:c})); });
   }
-  function buildScales(obj, onChange){
-    var wrap = el("div", {class:"crits"});
-    CRITERIA.forEach(function(c){
-      var scale = el("div", {class:"scale", role:"group", "aria-label":c.label}), btns = [];
-      for (var n = 1; n <= 5; n++) (function(n){
-        var b = el("button", {type:"button", "aria-pressed":String(obj[c.k] === n), "aria-label":c.label + " : " + n + " sur 5", text:String(n),
-          onclick:function(){
-            if (obj[c.k] === n) delete obj[c.k]; else obj[c.k] = n;
-            btns.forEach(function(x, i){ x.setAttribute("aria-pressed", String(obj[c.k] === i + 1)); });
-            if (onChange) onChange();
-          }});
-        btns.push(b); scale.append(b);
-      })(n);
-      wrap.append(el("div", {class:"crit"}, el("div", null, el("strong", {text:c.label}), el("small", {text:c.hint})), scale));
-    });
-    return wrap;
-  }
-  function updateRateAvg(){ var a = avgOf(rating), ra = $("rate-avg"); ra.textContent = ""; if (a != null) ra.append(scoreEl(a)); }
-  function renderCriteria(){
-    var box = $("criteria"); box.textContent = "";
-    box.append(buildScales(rating, updateRateAvg));
-    updateRateAvg();
-  }
-
   /* Modifier un cours déjà enregistré : jour, horaires, coach, discipline, structure, ressenti et note */
   function startEdit(e, where){
     editId = e.id; editWhere = where;
     editDraft = {date:e.date, start:e.start, end:e.end, coach:e.coach, discipline:e.discipline || "", structure:e.structure,
-      comment: e.comment || "", rating: Object.assign({}, e.rating || {})};
+      comment: e.comment || ""};
     renderAll();
     var f = $("edit-date"); if (f) f.scrollIntoView({block:"center", behavior:"smooth"});
   }
@@ -567,7 +510,6 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
     uniq(allStructs().concat([d.structure])).forEach(function(n){ sel.append(el("option", {value:n, text:n})); });
     sel.value = d.structure;
     sel.addEventListener("change", function(){ d.structure = sel.value; });
-    var planned = isPlanned({date:d.date, end:d.end});
     var ta = el("textarea", {id:"edit-comment", rows:"3", placeholder:"Ce que tu as remarqué, ce qui t'a plu, ce que tu retiens pour ta pratique…"});
     ta.value = d.comment;
     ta.addEventListener("input", function(){ d.comment = ta.value; });
@@ -580,12 +522,7 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
         el("div", {class:"field"}, el("label", {for:"edit-coach", text:"Coach suivi"}), input("edit-coach", "coach", {list:"dl-coach"})),
         el("div", {class:"field"}, el("label", {for:"edit-disc", text:"Discipline"}), input("edit-disc", "discipline", {list:"dl-disc", placeholder:"CrossFit, Hyrox…"}))),
       el("div", {class:"field"}, el("label", {for:"edit-struct", text:"Structure de stage"}), sel),
-      planned
-        ? el("p", {class:"hint", text:"Ce cours est prévu : tu pourras ajouter ton ressenti et noter le coach une fois le cours passé."})
-        : el("div", {class:"crits"},
-            el("div", {class:"field"}, el("label", {for:"edit-comment", text:"Ressenti pendant l'observation"}), ta),
-            el("p", {class:"hint", text:"Note chaque critère de 1 (pas du tout) à 5 (tout à fait). Touche de nouveau une note pour l'enlever."}),
-            buildScales(d.rating)),
+      el("div", {class:"field"}, el("label", {for:"edit-comment"}, "Ressenti pendant l'observation ", el("small", {text:"(facultatif)"})), ta),
       el("p", {class:"edit-status", id:"edit-status", role:"status"}),
       el("div", {class:"edit-actions"},
         el("button", {type:"button", class:"btn primary", text:"Enregistrer", onclick:function(){ saveEdit(e.id); }}),
@@ -602,11 +539,8 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
     var prev = JSON.parse(JSON.stringify(e));
     e.date = d.date; e.start = d.start; e.end = d.end; e.minutes = minutes; e.coach = coach; e.structure = d.structure;
     if (d.discipline.trim()) e.discipline = d.discipline.trim(); else delete e.discipline;
-    if (!isPlanned(e)){
-      var c = d.comment.trim();
-      if (c) e.comment = c; else delete e.comment;
-      if (avgOf(d.rating) != null) e.rating = Object.assign({}, d.rating); else delete e.rating;
-    }
+    var c = d.comment.trim();
+    if (c) e.comment = c; else delete e.comment;
     if (!save()){
       Object.keys(e).forEach(function(k){ delete e[k]; }); Object.assign(e, prev);
       msg.textContent = "La modification n'a pas pu être enregistrée sur cet appareil.";
@@ -622,7 +556,7 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
     $("f-start").value = e.start; $("f-end").value = e.end; startTouched = true; endTouched = true;
     $("f-coach").value = e.coach; $("f-disc").value = e.discipline || "";
     if (allStructs().indexOf(e.structure) >= 0) $("f-struct").value = e.structure;
-    $("f-comment").value = ""; rating = {}; renderCriteria(); $("rate-box").open = false;
+    $("f-comment").value = "";
     armedSubmit = null; $("submit").textContent = "Ajouter ce cours";
     updatePreview();
     setStatus("ok", "Copie du cours " + (/^[aeiouyhàâäéèêëîïôöùûü]/i.test(e.coach) ? "d'" : "de ") + e.coach + (e.discipline ? " (" + e.discipline + ")" : "") + ". Vérifie le jour et les horaires, puis touche « Ajouter ce cours ».");
@@ -632,8 +566,7 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
   }
   function dupBtn(e){ return el("button", {type:"button", class:"act", text:"Dupliquer", onclick:function(){ duplicate(e); }}); }
   function editBtn(e, where){
-    var text = isPlanned(e) ? "Modifier" : (toComplete(e) ? "Noter et commenter" : "Modifier");
-    return el("button", {type:"button", class:"act", text:text, onclick:function(){ startEdit(e, where); }});
+    return el("button", {type:"button", class:"act", text:"Modifier", onclick:function(){ startEdit(e, where); }});
   }
   function setStatus(kind, msg, id){ var s = $(id || "status"); s.className = "status" + (kind ? " " + kind : ""); s.textContent = msg || ""; }
   function updatePreview(){
@@ -671,7 +604,6 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
     v.id = newId(); v.minutes = minutes; v.createdAt = new Date().toISOString();
     var comment = $("f-comment").value.trim();
     if (comment) v.comment = comment;
-    if (avgOf(rating) != null) v.rating = Object.assign({}, rating);
     entries.push(v);
     if (!save()){
       entries.pop();
@@ -680,10 +612,13 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
     }
     armedSubmit = null; $("submit").textContent = "Ajouter ce cours";
     openMonths[v.date.slice(0, 7)] = true; openDays[v.date] = true;
-    setStatus("ok", "Ajouté : " + dayLabel(v.date) + ", " + hm(v.start) + " à " + hm(v.end) + " avec " + v.coach + " (" + fmtH(minutes) + ").");
-    $("f-start").value = v.end; startTouched = true; $("f-end").value = ""; endTouched = false; autoEnd(); $("f-coach").value = ""; $("f-disc").value = "";
-    $("f-comment").value = ""; rating = {}; renderCriteria(); $("rate-box").open = false;
-    updatePreview(); renderAll(); $("f-end").focus();
+    // Formulaire vidé et refermé : le prochain ajout repartira de l'heure actuelle
+    $("f-start").value = ""; $("f-end").value = ""; startTouched = false; endTouched = false;
+    $("f-coach").value = ""; $("f-disc").value = ""; $("f-comment").value = "";
+    setStatus("", ""); updatePreview();
+    $("add-box").open = false;
+    renderAll();
+    showToast("Cours ajouté : " + dayLabel(v.date) + ", " + hm(v.start) + " à " + hm(v.end) + " avec " + v.coach + ".");
   }
 
   function addStructure(){
@@ -709,9 +644,9 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
     } else filter = "all";
     $("export").hidden = !entries.length;
 
-    var nDone = doneEntries().length, nPlanned = entries.length - nDone, nTodo = entries.filter(toComplete).length;
+    var nDone = doneEntries().length, nPlanned = entries.length - nDone;
     $("log-sum").textContent = entries.length
-      ? [nDone + (nDone > 1 ? " cours faits" : " cours fait"), nPlanned ? nPlanned + (nPlanned > 1 ? " prévus" : " prévu") : "", nTodo ? nTodo + " à compléter" : ""].filter(Boolean).join(" · ")
+      ? [nDone + (nDone > 1 ? " cours faits" : " cours fait"), nPlanned ? nPlanned + (nPlanned > 1 ? " prévus" : " prévu") : ""].filter(Boolean).join(" · ")
       : "Aucun cours enregistré";
     var box = $("log"); box.textContent = "";
     if (!loaded){ box.append(el("p", {class:"empty", text:"Chargement de tes cours…"})); return; }
@@ -745,18 +680,18 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
         var sub = one
           ? hm(f.start) + " – " + hm(f.end) + " · " + f.coach + (f.discipline ? " · " + f.discipline : "")
           : g.items.length + " cours · " + uniq(g.items.map(function(e){ return e.coach; })).join(", ");
-        var allPlanned = g.items.every(isPlanned), todo = g.items.filter(toComplete).length;
+        var allPlanned = g.items.every(isPlanned);
         var ddet = el("details", {class:"day" + (allPlanned ? " planned" : "")});
         ddet.open = !!openDays[g.date];
         ddet.addEventListener("toggle", function(){ openDays[g.date] = ddet.open; });
         ddet.append(el("summary", {class:"dhead"},
           el("span", {class:"dtext"}, el("div", {class:"dname", text:dayLabel(g.date)}), el("div", {class:"dsub", text:sub})),
-          allPlanned ? plannedEl() : (todo ? el("span", {class:"score todo", text: todo + " à noter"}) : null),
+          allPlanned ? plannedEl() : null,
           el("span", {class:"dtot", text:fmtH(g.minutes)}),
           el("span", {class:"chev", "aria-hidden":"true"})));
         var ul = el("ul", {class:"rows"});
         g.items.forEach(function(e){
-          var a = avgOf(e.rating), editing = editId === e.id && editWhere === "log";
+          var editing = editId === e.id && editWhere === "log";
           var tag = el("span", {class:"cmeta"}, el("span", {class:"dot"}), e.structure + " · " + fmtH(e.minutes));
           tag.querySelector(".dot").style.setProperty("--tc", colorOf(e.structure));
           var armed = armedDelete === e.id;
@@ -768,11 +703,11 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
             el("span", {class:"ctext"},
               el("span", {class:"time", text: hm(e.start) + " – " + hm(e.end)}),
               el("span", {class:"cwho"}, el("strong", {text:e.coach}), e.discipline ? " · " + e.discipline : "")),
-            pl ? plannedEl() : (a == null ? el("span", {class:"score todo", text:"À noter"}) : scoreEl(a)),
+            pl ? plannedEl() : null,
             el("span", {class:"chev", "aria-hidden":"true"})));
           det.append(el("div", {class:"cinner"},
-            pl ? el("p", {class:"hint", text:"Cours prévu. Tu pourras le noter une fois passé. Tu peux le modifier ou le supprimer si ton programme change."})
-              : e.comment ? el("p", {class:"comment"}, el("span", {text:"Ressenti : "}), e.comment) : el("p", {class:"hint", text:"Pas encore de ressenti pour ce cours."}),
+            pl ? el("p", {class:"hint", text:"Cours prévu. Tu peux le modifier ou le supprimer si ton programme change."}) : null,
+            e.comment ? el("p", {class:"comment"}, el("span", {text:"Ressenti : "}), e.comment) : null,
             tag,
             editing ? editorFor(e) : el("div", {class:"acts"}, editBtn(e, "log"), dupBtn(e),
               el("button", {type:"button", class:"del" + (armed ? " armed" : ""), text: armed ? "Confirmer la suppression" : "Supprimer",
@@ -807,24 +742,15 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
     sorted(entries).forEach(function(e){
       var key = e.coach.trim().toLowerCase();
       var c = map[key];
-      if (!c){ c = map[key] = {key:key, name:e.coach.trim(), count:0, minutes:0, planned:0, structs:[], sums:{}, ns:{}, all:0, alln:0, items:[]}; list.push(c); }
+      if (!c){ c = map[key] = {key:key, name:e.coach.trim(), count:0, minutes:0, planned:0, structs:[], items:[]}; list.push(c); }
       if (c.name[0] === c.name[0].toLowerCase() && e.coach.trim()[0] !== e.coach.trim()[0].toLowerCase()) c.name = e.coach.trim();
       if (isPlanned(e)) c.planned++; else { c.count++; c.minutes += e.minutes; }
       if (c.structs.indexOf(e.structure) < 0) c.structs.push(e.structure);
-      CRITERIA.forEach(function(k){
-        var n = e.rating && e.rating[k.k];
-        if (typeof n === "number"){ c.sums[k.k] = (c.sums[k.k] || 0) + n; c.ns[k.k] = (c.ns[k.k] || 0) + 1; c.all += n; c.alln++; }
-      });
       c.items.push(e);
     });
-    list.forEach(function(c){ c.avg = c.alln ? c.all / c.alln : null; c.name = c.name.charAt(0).toUpperCase() + c.name.slice(1); });
-    list.sort(function(a, b){
-      if ((a.avg == null) !== (b.avg == null)) return a.avg == null ? 1 : -1;
-      if (a.avg != null && b.avg !== a.avg) return b.avg - a.avg;
-      return b.count - a.count;
-    });
-    var todo = list.filter(function(c){ return c.avg == null && c.count; }).length;
-    $("coachs-sum").textContent = list.length + (list.length > 1 ? " coachs" : " coach") + (todo ? " · " + todo + " à noter" : "");
+    list.forEach(function(c){ c.name = c.name.charAt(0).toUpperCase() + c.name.slice(1); });
+    list.sort(function(a, b){ return (b.count - a.count) || (b.minutes - a.minutes) || a.name.localeCompare(b.name, "fr"); });
+    $("coachs-sum").textContent = list.length + (list.length > 1 ? " coachs" : " coach");
     var search = $("coach-search");
     search.hidden = list.length < 6;
     var q = search.hidden ? "" : search.value.trim().toLowerCase();
@@ -837,25 +763,15 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
       det.addEventListener("toggle", function(){ openCoachs[c.key] = det.open; });
       det.append(el("summary", {class:"chead"},
         el("span", {class:"dtext"}, el("div", {class:"dname", text:c.name}), el("div", {class:"dsub", text:(c.count ? c.count + " cours · " + fmtH(c.minutes) + (c.planned ? " · " + c.planned + (c.planned > 1 ? " prévus" : " prévu") : "") : c.planned + " cours " + (c.planned > 1 ? "prévus" : "prévu")) + " · " + c.structs.join(", ")})),
-        c.avg != null ? scoreEl(c.avg) : (c.count ? el("span", {class:"score todo", text:"À noter"}) : plannedEl()),
+        c.count ? null : plannedEl(),
         el("span", {class:"chev", "aria-hidden":"true"})));
       var body = el("div", {class:"cbody"});
-      if (c.alln){
-        var bars = el("div", {class:"cbars"});
-        CRITERIA.forEach(function(k){
-          var n = c.ns[k.k], a = n ? c.sums[k.k] / n : null, bar = el("div", {class:"cbar"}, el("i"));
-          bar.firstChild.style.width = (a ? a / 5 * 100 : 0) + "%";
-          bars.append(el("span", {text:k.label}), bar, el("span", {class:"v" + (a == null ? " na" : ""), text: a == null ? "–" : fmtScore(a)}));
-        });
-        body.append(bars);
-      } else body.append(el("p", {class:"hint", text:"Pas encore de note pour ce coach. Touche « Noter et commenter » sous un de ses cours."}));
       var ul = el("ul", {class:"cnotes"});
       c.items.forEach(function(e){
-        var a = avgOf(e.rating);
         ul.append(el("li", null,
           el("div", {class:"cl"},
             el("span", {class:"when", text:dayLabel(e.date) + " · " + hm(e.start) + " – " + hm(e.end) + (e.discipline ? " · " + e.discipline : "")}),
-            isPlanned(e) ? plannedEl() : (a == null ? null : scoreEl(a))),
+            isPlanned(e) ? plannedEl() : null),
           e.comment ? el("div", {class:"ctext", text:e.comment}) : null,
           editId === e.id && editWhere === "coach" ? editorFor(e) : el("div", {class:"acts"}, editBtn(e, "coach"), dupBtn(e))));
       });
@@ -890,7 +806,7 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
       $("stats-sum").textContent = "Disponibles dès ton premier cours passé";
       box.append(el("p", {class:"empty", text:"Tes statistiques apparaîtront ici dès ton premier cours passé."})); return;
     }
-    var total = 0, coachs = {}, discs = {}, rated = 0, ratedSum = 0, ratedN = 0;
+    var total = 0, coachs = {}, discs = {};
     entries.forEach(function(e){
       total += e.minutes;
       var ck = e.coach.trim().toLowerCase();
@@ -899,7 +815,6 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
       var dk = e.discipline || "Non précisée";
       if (!discs[dk]) discs[dk] = {minutes:0, count:0};
       discs[dk].minutes += e.minutes; discs[dk].count++;
-      var a = avgOf(e.rating); if (a != null){ rated++; ratedSum += a; }
     });
     var nCoachs = Object.keys(coachs).length, nDiscs = Object.keys(discs).length;
     $("stats-sum").textContent = entries.length + " cours faits · " + nCoachs + (nCoachs > 1 ? " coachs" : " coach") + " · " + nDiscs + (nDiscs > 1 ? " disciplines" : " discipline");
@@ -908,7 +823,7 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
       el("div", {class:"kpi"}, el("dt", {text:"Cours suivis"}), el("dd", {text:String(entries.length)})),
       el("div", {class:"kpi"}, el("dt", {text:"Durée moyenne"}), el("dd", {text:fmtH(Math.round(total / entries.length))})),
       el("div", {class:"kpi"}, el("dt", {text:"Coachs observés"}), el("dd", {text:String(nCoachs)})),
-      el("div", {class:"kpi"}, el("dt", {text:"Note moyenne"}), el("dd", {text: rated ? "★ " + fmtScore(ratedSum / rated) : "–"}))));
+      el("div", {class:"kpi"}, el("dt", {text:"Disciplines"}), el("dd", {text:String(nDiscs)}))));
 
     // Heures par mois, d'octobre 2026 à avril 2027
     var months = [], byMonth = {};
@@ -940,13 +855,6 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
     }
     box.append(cchart);
 
-    // Notes par critère, tous coachs confondus
-    var crit = CRITERIA.map(function(c){
-      var v = entries.map(function(e){ return e.rating && e.rating[c.k]; }).filter(function(n){ return typeof n === "number"; });
-      var a = v.length ? v.reduce(function(x, y){ return x + y; }, 0) / v.length : null;
-      return {label:c.label, value:a || 0, max:5, text: a == null ? "–" : fmtScore(a), note: v.length ? "· " + v.length + " notes" : ""};
-    });
-    box.append(chart("Notes moyennes par critère, sur 5", rated ? hbars(crit) : el("p", {class:"hint", text:"Note quelques cours pour voir cette répartition."})));
   }
 
   /* Fichiers : partage sur mobile, téléchargement sinon */
@@ -976,11 +884,9 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
   /* Export tableur */
   function csvCell(x){ x = String(x == null ? "" : x); return /[";\r\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }
   function exportCsv(){
-    var rows = [["Date","Statut","Mois","Semaine","Début","Fin","Heures","Coach","Discipline","Structure","Note moyenne"].concat(CRITERIA.map(function(c){ return c.label; }), ["Ressenti"])];
+    var rows = [["Date","Statut","Mois","Semaine","Début","Fin","Heures","Coach","Discipline","Structure","Ressenti"]];
     entries.slice().sort(function(a, b){ return (a.date + a.start) < (b.date + b.start) ? -1 : 1; }).forEach(function(e){
-      var a = avgOf(e.rating);
-      rows.push([e.date, isPlanned(e) ? "Prévu" : "Fait", e.date.slice(0, 7), isoWeek(e.date), e.start, e.end, (e.minutes/60).toFixed(2).replace(".", ","), e.coach, e.discipline || "", e.structure, a == null ? "" : fmtScore(a)]
-        .concat(CRITERIA.map(function(c){ return e.rating && e.rating[c.k] ? e.rating[c.k] : ""; }), [e.comment || ""]));
+      rows.push([e.date, isPlanned(e) ? "Prévu" : "Fait", e.date.slice(0, 7), isoWeek(e.date), e.start, e.end, (e.minutes/60).toFixed(2).replace(".", ","), e.coach, e.discipline || "", e.structure, e.comment || ""]);
     });
     deliver("heures-de-stage.csv", "﻿" + rows.map(function(r){ return r.map(csvCell).join(";"); }).join("\r\n"), "text/csv");
   }
@@ -1035,7 +941,6 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
   /* Démarrage */
   function renderAll(){ renderSummary(); renderOptions(); renderLog(); renderCoachs(); renderStats(); renderBackup(); }
   $("f-date").value = ymd(new Date());
-  renderCriteria();
   ["f-start","f-end"].forEach(function(id){ $(id).addEventListener("input", updatePreview); });
   // Fin proposée automatiquement une heure après le début, tant que la fin n'a pas été choisie à la main
   function autoEnd(){
