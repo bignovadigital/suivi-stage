@@ -190,7 +190,7 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
 .comment span{color:var(--muted)}
 
 /* Statistiques */
-.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .kpi{border:1px solid var(--line);border-radius:10px;padding:12px}
 .kpi dt{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
 .kpi dd{margin:2px 0 0;font:600 22px/1.2 var(--f-display);font-variant-numeric:tabular-nums}
@@ -212,7 +212,7 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
 .hbar{height:10px;border-radius:0 4px 4px 0;background:var(--track);overflow:hidden}
 .hbar i{display:block;height:100%;background:var(--accent);border-radius:0 4px 4px 0}
 
-/* Mes coachs */
+/* Encarts repliables */
 .fold > summary{min-height:28px}
 .ftext{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .fsub{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -220,19 +220,6 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
 .fbody .chips:empty{display:none}
 .fbody .chips,.fbody .months,.fbody .empty{margin-top:0}
 .fbody #export{align-self:flex-start}
-.coachs{display:flex;flex-direction:column}
-.coach{border-top:1px solid var(--line)}
-.coach:first-child{border-top:0}
-.chead{padding:12px 0;min-height:56px}
-.cbody{padding:0 0 16px;display:flex;flex-direction:column;gap:14px}
-.cnotes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
-.cnotes li{font-size:14px;overflow-wrap:anywhere;display:flex;flex-direction:column;gap:4px;padding-top:12px;border-top:1px solid var(--line)}
-.cnotes .cl{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.cnotes .ctext{white-space:pre-wrap}
-.cnotes .act{align-self:flex-start;padding-left:0}
-.ctitle{margin:0;font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-.cnotes .when{display:block;font-size:12.5px;color:var(--muted);white-space:normal}
-.cnotes .when::first-letter{text-transform:uppercase}
 .notice{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:12px 14px;margin:0}
 
 /* Sauvegarde */
@@ -273,7 +260,7 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
   </section>
 
   <details class="card fold" id="add-box">
-    <summary><span class="ftext"><h2 id="t-add">Ajouter un cours</h2><span class="fsub">Jour, horaires, coach, ressenti et note</span></span><span class="chev" aria-hidden="true"></span></summary>
+    <summary><span class="ftext"><h2 id="t-add">Ajouter un cours</h2><span class="fsub">Jour, horaires, coach, discipline et ressenti</span></span><span class="chev" aria-hidden="true"></span></summary>
     <form id="form" novalidate>
       <div class="when-grid">
         <div class="field f-day"><label for="f-date">Jour</label><input id="f-date" type="date" required></div>
@@ -312,15 +299,6 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
     </div>
   </details>
 
-  <details class="card fold" id="coachs-box">
-    <summary><span class="ftext"><h2 id="t-coachs">Mes coachs</h2><span class="fsub" id="coachs-sum"></span></span><span class="chev" aria-hidden="true"></span></summary>
-    <div class="fbody">
-      <p class="hint">Classés par nombre de cours suivis. Touche un coach pour voir ses cours et tes ressentis.</p>
-      <input id="coach-search" type="search" placeholder="Rechercher un coach" autocomplete="off" aria-label="Rechercher un coach" hidden>
-      <div id="coachs"></div>
-    </div>
-  </details>
-
   <details class="card fold" id="stats-box">
     <summary><span class="ftext"><h2 id="t-stats">Statistiques</h2><span class="fsub" id="stats-sum"></span></span><span class="chev" aria-hidden="true"></span></summary>
     <div class="fbody" id="stats"></div>
@@ -345,10 +323,13 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
   var DEFAULT_STRUCTS = ["R2 Training Factory – Vendôme", "R2 Training Factory – Bastille", "Surface Training – Levallois-Perret"];
   // Les cours enregistrés avant la distinction des deux salles R2 étaient à Vendôme
   function normStruct(n){ return n === "R2 Training Factory" ? "R2 Training Factory – Vendôme" : n; }
-  var DEFAULT_DISC = ["CrossFit","Hyrox","Haltérophilie","PT (Personal Training)","Calisthenics","Handstand","Hybrid Training","FIT","ATHX","Aerobic Capacity","Powerlifting","Spe Run","Mobility","Hyrox focus Force","Core Training"];
+  // Toutes les variantes du Personal Training sont regroupées sous « PT »
+  function normDisc(n){ n = (n || "").trim(); return /^PT/i.test(n) || /personal\s*training/i.test(n) ? "PT" : n; }
+  function normEntry(e){ e.structure = normStruct(e.structure); if (e.discipline != null){ var d = normDisc(e.discipline); if (d) e.discipline = d; else delete e.discipline; } }
+  var DEFAULT_DISC = ["CrossFit","Hyrox","Haltérophilie","PT","Calisthenics","Handstand","Hybrid Training","FIT","ATHX","Aerobic Capacity","Powerlifting","Spe Run","Mobility","Hyrox focus Force","Core Training"];
   var KEY = "suivi-stage:v1", REMIND_DAYS = 14;
   var endTouched = false, startTouched = false;
-  var openCoachs = {}, openCourses = {}, editId = null, editWhere = null, editDraft = null;
+  var openCourses = {}, editId = null, editWhere = null, editDraft = null;
   var entries = [], structs = DEFAULT_STRUCTS.slice(), lastBackup = null, loaded = false, filter = "all", armedDelete = null, armedSubmit = null;
   var storageOk = true, openMonths = {}, openDays = {}, monthsInit = false;
 
@@ -407,7 +388,7 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
         if (Array.isArray(d.structs) && d.structs.length) structs = d.structs;
         lastBackup = d.lastBackup || null;
         var before = JSON.stringify([entries, structs]);
-        entries.forEach(function(e){ e.structure = normStruct(e.structure); });
+        entries.forEach(normEntry);
         structs = uniq(structs.map(normStruct).concat(DEFAULT_STRUCTS));
         if (JSON.stringify([entries, structs]) !== before) save();
       }
@@ -462,7 +443,8 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
     var tick = el("div", {class:"tick"}); tick.style.left = "calc(" + (expected/GOAL*100) + "% - 1px)";
     bar.append(tick);
     $("legend").textContent = "";
-    $("legend").append(el("i"), "Repère à rythme régulier : " + fmtH(expected) + " à ce jour");
+    var gap = total - expected;
+    $("legend").append(el("i"), "Objectif à ce jour : " + fmtH(expected) + " · " + (gap > 0 ? "tu as " + fmtH(gap) + " d'avance" : gap < 0 ? "il te manque " + fmtH(-gap) : "tu es pile dans les temps"));
 
     var ul = $("structs"); ul.textContent = "";
     allStructs().forEach(function(n){
@@ -481,9 +463,9 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
     $("dl-coach").textContent = "";
     uniq(entries.map(function(e){ return e.coach; })).forEach(function(c){ $("dl-coach").append(el("option", {value:c})); });
     $("dl-disc").textContent = "";
-    uniq(DEFAULT_DISC.concat(entries.map(function(e){ return e.discipline; }))).forEach(function(c){ $("dl-disc").append(el("option", {value:c})); });
+    uniq(DEFAULT_DISC.concat(entries.map(function(e){ return normDisc(e.discipline); }))).forEach(function(c){ $("dl-disc").append(el("option", {value:c})); });
   }
-  /* Modifier un cours déjà enregistré : jour, horaires, coach, discipline, structure, ressenti et note */
+  /* Modifier un cours déjà enregistré : jour, horaires, coach, discipline, structure et ressenti */
   function startEdit(e, where){
     editId = e.id; editWhere = where;
     editDraft = {date:e.date, start:e.start, end:e.end, coach:e.coach, discipline:e.discipline || "", structure:e.structure,
@@ -538,7 +520,8 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
     if (minutes <= 0){ msg.textContent = "L'heure de fin doit être après l'heure de début."; return; }
     var prev = JSON.parse(JSON.stringify(e));
     e.date = d.date; e.start = d.start; e.end = d.end; e.minutes = minutes; e.coach = coach; e.structure = d.structure;
-    if (d.discipline.trim()) e.discipline = d.discipline.trim(); else delete e.discipline;
+    var disc = normDisc(d.discipline);
+    if (disc) e.discipline = disc; else delete e.discipline;
     var c = d.comment.trim();
     if (c) e.comment = c; else delete e.comment;
     if (!save()){
@@ -582,7 +565,7 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
     ev.preventDefault();
     var v = {
       date: $("f-date").value, start: $("f-start").value, end: $("f-end").value,
-      coach: $("f-coach").value.trim(), discipline: $("f-disc").value.trim(), structure: $("f-struct").value
+      coach: $("f-coach").value.trim(), discipline: normDisc($("f-disc").value), structure: $("f-struct").value
     };
     if (!v.date || !v.start || !v.end || !v.coach || !v.structure){ setStatus("err", "Complète le jour, le début, la fin, le coach et la structure."); return; }
     var minutes = toMin(v.end) - toMin(v.start);
@@ -730,58 +713,6 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
     renderAll();
   }
 
-  /* Mes coachs */
-  function renderCoachs(){
-    var box = $("coachs"); box.textContent = "";
-    if (!entries.length){
-      $("coachs-sum").textContent = "Aucun coach pour l'instant";
-      $("coach-search").hidden = true;
-      box.append(el("p", {class:"empty", text:"Tes coachs apparaîtront ici dès ton premier cours enregistré."})); return;
-    }
-    var map = {}, list = [];
-    sorted(entries).forEach(function(e){
-      var key = e.coach.trim().toLowerCase();
-      var c = map[key];
-      if (!c){ c = map[key] = {key:key, name:e.coach.trim(), count:0, minutes:0, planned:0, structs:[], items:[]}; list.push(c); }
-      if (c.name[0] === c.name[0].toLowerCase() && e.coach.trim()[0] !== e.coach.trim()[0].toLowerCase()) c.name = e.coach.trim();
-      if (isPlanned(e)) c.planned++; else { c.count++; c.minutes += e.minutes; }
-      if (c.structs.indexOf(e.structure) < 0) c.structs.push(e.structure);
-      c.items.push(e);
-    });
-    list.forEach(function(c){ c.name = c.name.charAt(0).toUpperCase() + c.name.slice(1); });
-    list.sort(function(a, b){ return (b.count - a.count) || (b.minutes - a.minutes) || a.name.localeCompare(b.name, "fr"); });
-    $("coachs-sum").textContent = list.length + (list.length > 1 ? " coachs" : " coach");
-    var search = $("coach-search");
-    search.hidden = list.length < 6;
-    var q = search.hidden ? "" : search.value.trim().toLowerCase();
-    if (q) list = list.filter(function(c){ return c.key.indexOf(q) >= 0; });
-    if (!list.length){ box.append(el("p", {class:"empty", text:"Aucun coach ne correspond à « " + search.value.trim() + " »."})); return; }
-    var wrap = el("div", {class:"coachs"});
-    list.forEach(function(c){
-      var det = el("details", {class:"coach"});
-      det.open = !!openCoachs[c.key];
-      det.addEventListener("toggle", function(){ openCoachs[c.key] = det.open; });
-      det.append(el("summary", {class:"chead"},
-        el("span", {class:"dtext"}, el("div", {class:"dname", text:c.name}), el("div", {class:"dsub", text:(c.count ? c.count + " cours · " + fmtH(c.minutes) + (c.planned ? " · " + c.planned + (c.planned > 1 ? " prévus" : " prévu") : "") : c.planned + " cours " + (c.planned > 1 ? "prévus" : "prévu")) + " · " + c.structs.join(", ")})),
-        c.count ? null : plannedEl(),
-        el("span", {class:"chev", "aria-hidden":"true"})));
-      var body = el("div", {class:"cbody"});
-      var ul = el("ul", {class:"cnotes"});
-      c.items.forEach(function(e){
-        ul.append(el("li", null,
-          el("div", {class:"cl"},
-            el("span", {class:"when", text:dayLabel(e.date) + " · " + hm(e.start) + " – " + hm(e.end) + (e.discipline ? " · " + e.discipline : "")}),
-            isPlanned(e) ? plannedEl() : null),
-          e.comment ? el("div", {class:"ctext", text:e.comment}) : null,
-          editId === e.id && editWhere === "coach" ? editorFor(e) : el("div", {class:"acts"}, editBtn(e, "coach"), dupBtn(e))));
-      });
-      body.append(el("p", {class:"ctitle", text:"Cours suivis"}), ul);
-      det.append(body);
-      wrap.append(det);
-    });
-    box.append(wrap);
-  }
-
   /* Statistiques */
   function isoWeek(s){
     var d = parseDay(s); d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7);
@@ -806,23 +737,19 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
       $("stats-sum").textContent = "Disponibles dès ton premier cours passé";
       box.append(el("p", {class:"empty", text:"Tes statistiques apparaîtront ici dès ton premier cours passé."})); return;
     }
-    var total = 0, coachs = {}, discs = {};
+    var total = 0, discs = {};
     entries.forEach(function(e){
       total += e.minutes;
-      var ck = e.coach.trim().toLowerCase();
-      if (!coachs[ck]) coachs[ck] = {name:e.coach.trim(), minutes:0, count:0};
-      coachs[ck].minutes += e.minutes; coachs[ck].count++;
-      var dk = e.discipline || "Non précisée";
+      var dk = normDisc(e.discipline) || "Non précisée";
       if (!discs[dk]) discs[dk] = {minutes:0, count:0};
       discs[dk].minutes += e.minutes; discs[dk].count++;
     });
-    var nCoachs = Object.keys(coachs).length, nDiscs = Object.keys(discs).length;
-    $("stats-sum").textContent = entries.length + " cours faits · " + nCoachs + (nCoachs > 1 ? " coachs" : " coach") + " · " + nDiscs + (nDiscs > 1 ? " disciplines" : " discipline");
+    var nDiscs = Object.keys(discs).length;
+    $("stats-sum").textContent = entries.length + " cours faits · " + nDiscs + (nDiscs > 1 ? " disciplines" : " discipline");
 
     box.append(el("dl", {class:"kpis"},
       el("div", {class:"kpi"}, el("dt", {text:"Cours suivis"}), el("dd", {text:String(entries.length)})),
       el("div", {class:"kpi"}, el("dt", {text:"Durée moyenne"}), el("dd", {text:fmtH(Math.round(total / entries.length))})),
-      el("div", {class:"kpi"}, el("dt", {text:"Coachs observés"}), el("dd", {text:String(nCoachs)})),
       el("div", {class:"kpi"}, el("dt", {text:"Disciplines"}), el("dd", {text:String(nDiscs)}))));
 
     // Heures par mois, d'octobre 2026 à avril 2027
@@ -845,15 +772,6 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
       .sort(function(a, b){ return b.value - a.value; });
     box.append(chart("Heures par discipline", hbars(drows)));
 
-    // Coachs (les 8 premiers, le reste regroupé)
-    var crows = Object.keys(coachs).map(function(k){ var c = coachs[k]; return {label:c.name.charAt(0).toUpperCase() + c.name.slice(1), value:c.minutes, text:fmtH(c.minutes), note:"· " + c.count + " cours"}; })
-      .sort(function(a, b){ return b.value - a.value; });
-    var cchart = chart("Heures par coach", hbars(crows.slice(0, 8)));
-    if (crows.length > 8){
-      var rest = crows.slice(8), restMin = rest.reduce(function(s, r){ return s + r.value; }, 0);
-      cchart.append(el("p", {class:"more", text:"+ " + rest.length + (rest.length > 1 ? " autres coachs" : " autre coach") + " : " + fmtH(restMin) + " au total. Tous sont dans « Mes coachs »."}));
-    }
-    box.append(cchart);
 
   }
 
@@ -925,7 +843,7 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
       entries.forEach(function(e){ have[e.id] = true; });
       var prevE = entries, prevS = structs;
       d.entries.filter(isEntry).forEach(function(e){
-        e.structure = normStruct(e.structure);
+        normEntry(e);
         if (!e.id) e.id = newId();
         if (!have[e.id]){ entries.push(e); have[e.id] = true; added++; }
       });
@@ -939,7 +857,7 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
   }
 
   /* Démarrage */
-  function renderAll(){ renderSummary(); renderOptions(); renderLog(); renderCoachs(); renderStats(); renderBackup(); }
+  function renderAll(){ renderSummary(); renderOptions(); renderLog(); renderStats(); renderBackup(); }
   $("f-date").value = ymd(new Date());
   ["f-start","f-end"].forEach(function(id){ $(id).addEventListener("input", updatePreview); });
   // Fin proposée automatiquement une heure après le début, tant que la fin n'a pas été choisie à la main
@@ -973,7 +891,6 @@ details[open] > summary .chev{transform:rotate(-135deg) translate(-2px,-2px)}
   $("f-newstruct").addEventListener("keydown", function(ev){ if (ev.key === "Enter"){ ev.preventDefault(); addStructure(); } });
   $("export").addEventListener("click", exportCsv);
   nowDefaults();
-  $("coach-search").addEventListener("input", renderCoachs);
   $("backup-save").addEventListener("click", backupSave);
   $("backup-load").addEventListener("click", function(){ $("backup-file").click(); });
   $("backup-file").addEventListener("change", function(){ var f = this.files && this.files[0]; if (f) backupLoad(f); this.value = ""; });
